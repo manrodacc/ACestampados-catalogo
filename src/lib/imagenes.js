@@ -89,6 +89,41 @@ export async function comprimirImagen(archivo, opciones = {}) {
   })
 }
 
+/** Recorta al centro en 4:5 y genera un WebP de 800 × 1000 px. */
+export async function recortarPortadaCategoria(archivo) {
+  const imagen = await createImageBitmap(archivo)
+  try {
+    const aspecto = 4 / 5
+    let sx = 0
+    let sy = 0
+    let sw = imagen.width
+    let sh = imagen.height
+    if (sw / sh > aspecto) {
+      sw = sh * aspecto
+      sx = (imagen.width - sw) / 2
+    } else {
+      sh = sw / aspecto
+      sy = (imagen.height - sh) / 2
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 800
+    canvas.height = 1000
+    const contexto = canvas.getContext('2d')
+    if (!contexto) throw new Error('No se pudo preparar el recorte de la portada.')
+    contexto.drawImage(imagen, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((resultado) => {
+        if (resultado) resolve(resultado)
+        else reject(new Error('No se pudo convertir la portada a WebP.'))
+      }, 'image/webp', 0.84)
+    })
+    return new File([blob], 'portada-categoria.webp', { type: 'image/webp' })
+  } finally {
+    imagen.close()
+  }
+}
+
 /**
  * Genera versión normal (máx. 1200 px) y miniatura (máx. 400 px) en WebP.
  */

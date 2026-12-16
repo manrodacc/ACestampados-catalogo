@@ -1,6 +1,9 @@
 import {
+  BUCKET_CATALOGO,
   comprimirImagen,
   generarUuid,
+  normalizarRutaStorage,
+  recortarPortadaCategoria,
   validarArchivoImagen,
 } from '../lib/imagenes'
 import { obtenerSupabase } from '../lib/supabase'
@@ -40,13 +43,24 @@ export function normalizarPrefijo(prefijo) {
 export async function listarCategorias({ incluirOcultas = false } = {}) {
   const todas = await conCache(CLAVE_CACHE, async () => {
     const supabase = obtenerSupabase()
-    const { data, error } = await supabase
-      .from('categorias')
-      .select('id,nombre,slug,prefijo,portada_url:portada_path,temporada_id,visible,orden')
-      .order('orden', { ascending: true })
+    const respuesta = await supabase.rpc('listar_categorias_con_portada')
+    let data = respuesta.data
+    let error = respuesta.error
+
+    if (error && (error.code === 'PGRST202' || error.code === '42883')) {
+      const respaldo = await supabase
+        .from('categorias')
+        .select('id,nombre,slug,prefijo,portada_url:portada_path,temporada_id,visible,orden')
+        .order('orden', { ascending: true })
+      data = respaldo.data
+      error = respaldo.error
+    }
 
     if (error) throw error
-    return data ?? []
+    return (data ?? []).map((categoria) => ({
+      ...categoria,
+      portada_url: categoria.portada_url ?? categoria.portada_path ?? null,
+    }))
   })
 
   if (incluirOcultas) return todas
@@ -90,12 +104,13 @@ async function subirPortadaCategoria(archivo, slug) {
   const errorValidacion = validarArchivoImagen(archivo)
   if (errorValidacion) throw new Error(errorValidacion)
 
-  const webp = await comprimirImagen(archivo, {
-    maxWidthOrHeight: 400,
-    maxSizeMB: 0.055,
+  const recortada = await recortarPortadaCategoria(archivo)
+  const webp = await comprimirImagen(recortada, {
+    maxWidthOrHeight: 1000,
+    maxSizeMB: 0.09,
     initialQuality: 0.8,
   })
-  const ruta = `categorias/${slug || 'cat'}-${generarUuid()}.webp`
+  const ruta = `categorias/${slug || 'categoria'}/${generarUuid()}.webp`
   return subirArchivoStorage(ruta, webp, { contentType: 'image/webp' })
 }
 
@@ -120,6 +135,9 @@ export async function crearCategoria({
   if (!slug) throw new Error('El nombre debe generar un identificador válido.')
 
   const existentes = await listarCategorias({ incluirOcultas: true })
+  if (existentes.some((categoria) => categoria.prefijo === prefijoLimpio)) {
+    throw new Error('Ese prefijo ya está asignado a otra categoría.')
+  }
   const maxOrden = existentes.reduce((max, item) => Math.max(max, item.orden ?? 0), 0)
 
   let portadaRuta = null
@@ -178,6 +196,9 @@ export async function actualizarCategoria(
     }
     const existentes = await listarCategorias({ incluirOcultas: true })
     const actual = existentes.find((cat) => cat.id === id)
+    if (existentes.some((cat) => cat.id !== id && cat.prefijo === prefijoLimpio)) {
+      throw new Error('Ese prefijo ya está asignado a otra categoría.')
+    }
     if (actual && actual.prefijo !== prefijoLimpio) {
       const totalDisenos = await contarDisenosPorCategoria(id)
       if (totalDisenos > 0) {
@@ -196,7 +217,9 @@ export async function actualizarCategoria(
 
   let nuevaPortada = null
   if (portadaArchivo) {
-    nuevaPortada = await subirPortadaCategoria(portadaArchivo, payload.slug || id)
+    const existentes = await listarCategorias({ incluirOcultas: true })
+    const slug = payload.slug || existentes.find((cat) => cat.id === id)?.slug || id
+    nuevaPortada = await subirPortadaCategoria(portadaArchivo, slug)
     payload.portada_path = nuevaPortada
   }
 
@@ -277,11 +300,29 @@ export async function eliminarCategoria(categoria) {
   }
 
   const supabase = obtenerSupabase()
-  const { error } = await supabase.from('categorias').delete().eq('id', categoria.id)
-  if (error) throw error
-
+  let respaldoPortada = null
+  let rutaPortada = ''
   if (categoria.portada_url) {
-    await eliminarArchivosStorage([categoria.portada_url])
+    rutaPortada = normalizarRutaStorage(categoria.portada_url, BUCKET_CATALOGO)
+    const { data, error: errorDescarga } = await supabase.storage.from(BUCKET_CATALOGO).download(rutaPortada)
+    if (errorDescarga) throw new Error(`No se pudo preparar la portada para borrar la categoría: ${errorDescarga.message}`)
+    respaldoPortada = data
+    await eliminarArchivosStorage([rutaPortada])
+  }
+
+  const { error } = await supabase.from('categorias').delete().eq('id', categoria.id)
+  if (error) {
+    if (respaldoPortada && rutaPortada) {
+      const { error: errorRestauracion } = await supabase.storage.from(BUCKET_CATALOGO).upload(rutaPortada, respaldoPortada, {
+        upsert: true,
+        cacheControl: '31536000',
+        contentType: 'image/webp',
+      })
+      if (errorRestauracion) {
+        throw new Error(`No se pudo eliminar la categoría y tampoco restaurar su portada: ${errorRestauracion.message}`)
+      }
+    }
+    throw error
   }
 
   invalidarCategorias()

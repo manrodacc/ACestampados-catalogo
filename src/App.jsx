@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Cargando } from './components/Cargando'
 import { LayoutPublico } from './components/LayoutPublico'
 import { RutaProtegida } from './components/RutaProtegida'
@@ -30,40 +30,49 @@ const AdminAjustes = lazy(() => import('./admin/Ajustes'))
  * Enrutador principal de ACestampados con carga diferida para el panel admin.
  */
 export default function App() {
-  return (
-    <BrowserRouter>
-      <SesionProvider>
-        <TemporadaProvider>
-          <Suspense fallback={<Cargando mensaje="Cargando sección..." />}>
-            <Routes>
-              <Route element={<LayoutPublico />}>
-                <Route path="/" element={<Inicio />} />
-                <Route path="/catalogo" element={<Catalogo />} />
-                <Route path="/catalogo/:slug" element={<Categoria />} />
-                <Route path="/diseno/:codigo" element={<Diseno />} />
-                <Route path="/videos" element={<Videos />} />
-                <Route path="/mi-diseno" element={<MiDiseno />} />
-                <Route path="/por-mayor" element={<PorMayor />} />
-                <Route path="/contacto" element={<Contacto />} />
-                <Route path="*" element={<NoEncontrado />} />
-              </Route>
+  return <BrowserRouter><AppEnrutador /></BrowserRouter>
+}
 
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route element={<RutaProtegida />}>
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminResumen />} />
-                  <Route path="categorias" element={<AdminCategorias />} />
-                  <Route path="disenos" element={<AdminDisenos />} />
-                  <Route path="videos" element={<AdminVideos />} />
-                  <Route path="modelos" element={<AdminModelos />} />
-                  <Route path="temporadas" element={<AdminTemporadas />} />
-                  <Route path="ajustes" element={<AdminAjustes />} />
-                </Route>
+function AppEnrutador() {
+  const location = useLocation()
+  const fondo = location.state?.fondo
+  return (
+    <SesionProvider>
+      <TemporadaProvider>
+        <Suspense fallback={<Cargando mensaje="Cargando sección..." />}>
+          <Routes location={fondo || location}>
+            <Route element={<LayoutPublico />}>
+              <Route path="/" element={<Inicio />} />
+              <Route path="/catalogo" element={<Catalogo />} />
+              <Route path="/catalogo/:slug" element={<Categoria />} />
+              <Route path="/diseno/:codigo" element={<Diseno />} />
+              <Route path="/videos" element={<Videos />} />
+              <Route path="/mi-diseno" element={<MiDiseno />} />
+              <Route path="/por-mayor" element={<PorMayor />} />
+              <Route path="/contacto" element={<Contacto />} />
+              <Route path="*" element={<NoEncontrado />} />
+            </Route>
+
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route element={<RutaProtegida />}>
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminResumen />} />
+                <Route path="categorias" element={<AdminCategorias />} />
+                <Route path="disenos" element={<AdminDisenos />} />
+                <Route path="videos" element={<AdminVideos />} />
+                <Route path="modelos" element={<AdminModelos />} />
+                <Route path="temporadas" element={<AdminTemporadas />} />
+                <Route path="ajustes" element={<AdminAjustes />} />
               </Route>
-            </Routes>
-          </Suspense>
-        </TemporadaProvider>
-      </SesionProvider>
-    </BrowserRouter>
+            </Route>
+          </Routes>
+          {fondo && <Routes location={location}>
+              <Route element={<LayoutPublico />}>
+                <Route path="/diseno/:codigo" element={<Diseno />} />
+              </Route>
+            </Routes>}
+        </Suspense>
+      </TemporadaProvider>
+    </SesionProvider>
   )
 }

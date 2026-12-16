@@ -49,9 +49,12 @@ export function Catalogo() {
   const hayBusqueda = busqueda.trim().length > 0
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-3">
-        <h1 className="text-2xl font-bold">Catálogo</h1>
+    <div>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-6">
+        <div><p className="eyebrow text-[var(--muted)]">Explora la colección</p><h1 className="display-title mt-2">Catálogo</h1></div>
+        <p className="max-w-sm text-sm text-[var(--muted)]">Elige una categoría o busca tu diseño por nombre o código.</p>
+      </div>
+      <div className="mb-8">
         <input
           type="search"
           value={busqueda}
@@ -60,13 +63,13 @@ export function Catalogo() {
             setPagina(1)
           }}
           placeholder="Buscar diseño por nombre o código (ej. PAR-001)..."
-          className="min-h-12 w-full rounded-xl border border-[var(--color-borde)] bg-[var(--color-fondo)] px-4 py-2.5 text-base"
+          className="field-clean min-h-[54px] w-full border-[var(--ink)] px-4 py-2.5 text-base"
         />
       </div>
 
       {!hayBusqueda && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-bold">Categorías</h2>
+        <section className="mb-12">
+          <h2 className="mb-5 text-2xl">Categorías</h2>
           <EstadoConsulta
             cargando={cargandoCategorias}
             error={errorCategorias}
@@ -74,33 +77,33 @@ export function Catalogo() {
             mensajeVacio="Aún no hay categorías disponibles."
             onReintentar={recargarCategorias}
           >
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            <div className="category-grid grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5">
               {(categorias ?? []).map((categoria) => {
                 const portada = urlPublica(categoria.portada_url)
                 return (
                   <Link
                     key={categoria.id}
                     to={`/catalogo/${categoria.slug}`}
-                    className="group overflow-hidden rounded-xl border border-[var(--color-borde)] bg-[var(--color-fondo)] transition hover:border-[var(--color-acento)]"
+                    className="group block min-w-0 text-inherit no-underline"
                   >
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--color-superficie)]">
+                    <div className="category-photo aspect-[4/5] w-full overflow-hidden">
                       {portada ? (
                         <img
                           src={portada}
                           alt={categoria.nombre}
-                          width="400"
-                          height="300"
+                          width="800"
+                          height="1000"
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center text-xs font-semibold text-[var(--color-texto-suave)]">
-                          {categoria.prefijo}
+                        <div className="flex h-full items-center justify-center font-[var(--font-display)] text-6xl font-bold text-[var(--muted)]">
+                          {(categoria.nombre?.trim()?.[0] || 'C').toLocaleUpperCase('es')}
                         </div>
                       )}
                     </div>
-                    <p className="p-3 text-center text-sm font-semibold">{categoria.nombre}</p>
+                    <div className="flex items-center justify-between gap-2 border-t border-[var(--ink)] pt-2.5"><h3 className="truncate text-sm">{categoria.nombre}</h3><span className="text-xs text-[var(--muted)] group-hover:text-[var(--accent)]">Explorar →</span></div>
                   </Link>
                 )
               })}
@@ -109,10 +112,10 @@ export function Catalogo() {
         </section>
       )}
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-bold">
+      <section className="mt-10">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><h2 className="text-2xl">
           {hayBusqueda ? `Resultados para "${busqueda.trim()}"` : 'Todos los diseños'}
-        </h2>
+        </h2>{disenosData && <p className="text-sm text-[var(--muted)]">{disenosData.total} diseños</p>}</div>
 
         <EstadoConsulta
           cargando={cargandoDisenos}
@@ -125,7 +128,7 @@ export function Catalogo() {
           }
           onReintentar={recargarDisenos}
         >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          <div className="product-grid grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5">
             {items.map((diseno) => (
               <TarjetaDiseno
                 key={diseno.id}

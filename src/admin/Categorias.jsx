@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EstadoConsulta } from '../components/EstadoConsulta'
 import {
   actualizarCategoria,
@@ -42,6 +42,8 @@ export default function Categorias() {
   const [tieneDisenos, setTieneDisenos] = useState(false)
   const [form, setForm] = useState(FORM_INICIAL)
   const [portadaArchivo, setPortadaArchivo] = useState(null)
+  const [portadaVistaPrevia, setPortadaVistaPrevia] = useState('')
+  const urlPortadaPrevia = useRef('')
   const [guardando, setGuardando] = useState(false)
   const [aviso, setAviso] = useState(null)
 
@@ -54,11 +56,22 @@ export default function Categorias() {
 
   const lista = categorias ?? []
 
+  useEffect(() => () => {
+    if (urlPortadaPrevia.current) URL.revokeObjectURL(urlPortadaPrevia.current)
+  }, [])
+
+  function cambiarArchivoPortada(archivo) {
+    if (urlPortadaPrevia.current) URL.revokeObjectURL(urlPortadaPrevia.current)
+    urlPortadaPrevia.current = archivo ? URL.createObjectURL(archivo) : ''
+    setPortadaVistaPrevia(urlPortadaPrevia.current)
+    setPortadaArchivo(archivo)
+  }
+
   function abrirNueva() {
     setEditando(null)
     setTieneDisenos(false)
     setForm(FORM_INICIAL)
-    setPortadaArchivo(null)
+    cambiarArchivoPortada(null)
     setMostrarForm(true)
   }
 
@@ -70,7 +83,7 @@ export default function Categorias() {
       temporadaId: categoria.temporada_id || '',
       visible: categoria.visible !== false,
     })
-    setPortadaArchivo(null)
+    cambiarArchivoPortada(null)
     setMostrarForm(true)
     try {
       const total = await contarDisenosPorCategoria(categoria.id)
@@ -86,9 +99,10 @@ export default function Categorias() {
     const err = validarArchivoImagen(archivo)
     if (err) {
       setAviso({ tipo: 'error', mensaje: err })
+      evento.target.value = ''
       return
     }
-    setPortadaArchivo(archivo)
+    cambiarArchivoPortada(archivo)
   }
 
   async function guardarFormulario(evento) {
@@ -122,7 +136,7 @@ export default function Categorias() {
 
       setMostrarForm(false)
       setEditando(null)
-      setPortadaArchivo(null)
+      cambiarArchivoPortada(null)
       setAviso({ tipo: 'ok', mensaje: 'Guardado' })
       recargar()
     } catch (err) {
@@ -280,14 +294,36 @@ export default function Categorias() {
             </select>
           </label>
 
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">Portada (opcional)</span>
+          <label className="block space-y-2 text-sm">
+            <span className="font-medium">Imagen de referencia (opcional, recomendada)</span>
             <input
               type="file"
+              disabled={guardando}
               accept="image/jpeg,image/png,image/webp"
               onChange={seleccionarPortada}
               className="block w-full text-sm"
             />
+            <span className="block text-xs text-[var(--color-texto-suave)]">
+              JPEG, PNG o WebP; máximo 10 MB. Se recorta al centro en 4:5 y se comprime a WebP, 800 × 1000 px y menos de 100 KB.
+            </span>
+            <div className="w-40 overflow-hidden rounded-xl border border-[var(--color-borde)] bg-[var(--color-superficie)]">
+              <div className="aspect-[4/5]">
+                {portadaVistaPrevia || editando?.portada_url ? (
+                  <img
+                    src={portadaVistaPrevia || urlPublica(editando.portada_url)}
+                    alt="Vista previa de la tarjeta de categoría"
+                    width="800"
+                    height="1000"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-4xl font-bold text-[var(--color-texto-suave)]">
+                    {(form.nombre?.trim()?.[0] || 'C').toLocaleUpperCase('es')}
+                  </div>
+                )}
+              </div>
+              <p className="p-2 text-center text-xs font-medium">Así se verá la tarjeta</p>
+            </div>
           </label>
 
           <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
@@ -304,7 +340,7 @@ export default function Categorias() {
             <button
               type="button"
               disabled={guardando}
-              onClick={() => setMostrarForm(false)}
+              onClick={() => { setMostrarForm(false); cambiarArchivoPortada(null) }}
               className="min-h-11 rounded-xl border border-[var(--color-borde)] px-4 py-2 text-sm font-medium"
             >
               Cancelar
@@ -346,7 +382,7 @@ export default function Categorias() {
                     />
                   ) : (
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-superficie)] text-xs font-bold">
-                      {categoria.prefijo}
+                      {(categoria.nombre?.trim()?.[0] || 'C').toLocaleUpperCase('es')}
                     </div>
                   )}
 

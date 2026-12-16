@@ -66,6 +66,7 @@ export async function listarDisenos({
   soloDestacados = false,
   pagina = 1,
   porPagina = TAMANO_PAGINA,
+  orden = 'nuevos',
   incluirOcultos = false,
 } = {}) {
   const supabase = obtenerSupabase()
@@ -77,7 +78,7 @@ export async function listarDisenos({
     .select(COLUMNAS_LISTADO, {
       count: 'exact',
     })
-    .order('created_at', { ascending: false })
+    .order(orden === 'az' ? 'nombre' : 'created_at', { ascending: orden === 'az' })
     .range(desde, hasta)
 
   if (!incluirOcultos) {
@@ -103,7 +104,7 @@ export async function listarDisenos({
     query = supabase
       .from('disenos')
       .select('id,nombre,codigo,categoria_id,destacado,visible,categorias(id,nombre,prefijo,slug),diseno_imagenes(id,path,orden)', { count: 'exact' })
-      .order('id', { ascending: false })
+      .order(orden === 'az' ? 'nombre' : 'id', { ascending: orden === 'az' })
       .range(desde, hasta)
     if (!incluirOcultos) query = query.neq('visible', false)
     if (soloDestacados) query = query.eq('destacado', true)
