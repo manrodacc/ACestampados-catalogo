@@ -42,7 +42,6 @@ export function LayoutPublico() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <BotonWhatsApp telefono={ajustes?.whatsapp} etiqueta="Escríbenos" className="hidden min-h-10 rounded-[var(--radius)] bg-[var(--ink)] px-4 py-2 text-[11px] uppercase tracking-[.06em] hover:bg-[var(--accent)] md:inline-flex" />
             <button type="button" aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuAbierto} onClick={() => setMenuAbierto((abierto) => !abierto)} className="flex min-h-11 min-w-11 items-center justify-center border border-[var(--line)] bg-white md:hidden">
               {menuAbierto ? <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg> : <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M3 12h18M3 18h18" /></svg>}
             </button>
@@ -50,7 +49,6 @@ export function LayoutPublico() {
         </div>
         {menuAbierto && <nav className="mobile-nav-panel site-wrap grid gap-1 border-t border-[var(--line)] bg-white px-0 py-2 md:hidden" aria-label="Menú móvil">
           {ENLACES_NAV.map((item) => <NavLink key={item.to} to={item.to} onClick={() => setMenuAbierto(false)} className={({ isActive }) => `min-h-11 px-3 py-3 text-xs font-semibold uppercase tracking-[.06em] no-underline ${isActive ? 'text-[var(--accent)]' : 'text-[var(--ink)]'}`}>{item.label}</NavLink>)}
-          <BotonWhatsApp telefono={ajustes?.whatsapp} etiqueta="Escríbenos por WhatsApp" className="mx-3 mb-2 min-h-11 rounded-[var(--radius)] bg-[var(--ink)] text-xs uppercase" />
         </nav>}
       </header>
 
@@ -60,11 +58,11 @@ export function LayoutPublico() {
         <div className="site-wrap grid gap-8 py-10 sm:grid-cols-3 sm:py-14">
           <div><p className="font-[var(--font-display)] text-xl font-bold uppercase">ACestampados</p><p className="mt-3 max-w-xs text-sm text-white/70">Diseños para vestir tus ideas.</p></div>
           <div><h2 className="text-xs font-bold tracking-[.12em]">CATÁLOGO</h2><div className="mt-4 flex flex-col items-start gap-2 text-sm text-white/80">{ENLACES_NAV.slice(0, 3).map((item) => <Link key={item.to} to={item.to} className="hover:text-white">{item.label}</Link>)}</div></div>
-          <div><h2 className="text-xs font-bold tracking-[.12em]">CONTACTO</h2><div className="mt-4"><BotonWhatsApp telefono={ajustes?.whatsapp} etiqueta="Escríbenos por WhatsApp" className="rounded-[var(--radius)] bg-white px-4 py-2.5 text-xs text-[var(--ink)] hover:bg-[var(--accent)] hover:text-white" /></div>{ajustes?.texto_pie && <p className="mt-4 text-xs text-white/65">{ajustes.texto_pie}</p>}</div>
+          <div><h2 className="text-xs font-bold tracking-[.12em]">CONTACTO</h2><div className="mt-4"><BotonWhatsApp telefono={ajustes?.whatsapp} etiqueta="WhatsApp" className="rounded-[var(--radius)] bg-white px-4 py-2.5 text-xs text-[var(--ink)] hover:bg-[var(--accent)] hover:text-white" /></div>{ajustes?.texto_pie && <p className="mt-4 text-xs text-white/65">{ajustes.texto_pie}</p>}</div>
         </div>
       </footer>}
 
-      {!esVideos && hrefFlotante && <a href={hrefFlotante} target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" className="fixed bottom-4 right-4 z-40 flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-[#128c4a] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#0d713b]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.3-4.7A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M8 8.1c.4 2.4 2.2 4.4 4.5 5.2l1.3-1 2 .9c-.2 1.1-1 1.8-2.2 1.8-3.5-.2-6.4-3.2-6.4-6.4 0-1.1.7-1.9 1.8-2.1l1 2-1 1.3"/></svg><span className="whatsapp-label">WhatsApp</span></a>}
+      {!esVideos && hrefFlotante && <a href={hrefFlotante} target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp" className="whatsapp-float fixed bottom-4 right-4 z-40 flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-[#128c4a] px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#0d713b]"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.198-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.875 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.625.711.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 0 1-1.511-5.26c.002-5.45 4.437-9.884 9.893-9.884a9.83 9.83 0 0 1 7.005 2.902 9.82 9.82 0 0 1 2.897 7.007c-.002 5.45-4.437 9.885-9.891 9.885m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.335-1.662a11.88 11.88 0 0 0 5.652 1.439h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.396Z"/></svg><span className="whatsapp-label">WhatsApp</span></a>}
     </div>
   )
 }

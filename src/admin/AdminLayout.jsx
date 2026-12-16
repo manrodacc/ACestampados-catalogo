@@ -23,7 +23,7 @@ export default function AdminLayout() {
   const faltaWhatsapp = !cargandoAjustes && !ajustes?.whatsapp
 
   return (
-    <div className="min-h-screen bg-[var(--color-superficie)] text-[var(--color-texto)]">
+    <div className="admin-shell min-h-screen bg-[var(--color-superficie)] text-[var(--color-texto)]">
       <header className="sticky top-0 z-30 border-b border-[var(--color-borde)] bg-[var(--color-fondo)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">

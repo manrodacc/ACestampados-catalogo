@@ -46,20 +46,20 @@ export function Inicio() {
     <label className="relative mt-6 block">
       <span className="sr-only">Buscar diseños</span>
       <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-      <input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar por nombre o código..." className="field-clean h-[54px] w-full border-[var(--ink)] pl-12 text-base" />
+      <input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar por nombre o código..." className="field-clean search-field h-[54px] w-full border-[var(--ink)] text-base" />
     </label>
 
     {!busquedaActiva && temporada?.nombre && <section className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--line)] bg-white px-4 py-4 sm:px-6">
       <div><p className="eyebrow text-[var(--accent)]">Temporada</p><p className="mt-1 font-[var(--font-display)] text-lg font-bold uppercase">{temporada.nombre}</p></div>
       <p className="max-w-xl flex-1 text-sm text-[var(--muted)] sm:px-5">{temporada.subtitulo || temporada.mensaje_barra || 'Explora los diseños de temporada.'}</p>
-      <Link to="/catalogo" className="line-link">Ver diseños</Link>
+      <Link to="/catalogo?vista=disenos" className="line-link">Ver diseños disponibles</Link>
     </section>}
 
     {!busquedaActiva ? <section className="section-space">
-      <div className="mb-5 flex items-end justify-between gap-4"><div><p className="eyebrow text-[var(--muted)]">Encuentra el tuyo</p><h2 className="mt-2 text-2xl sm:text-3xl">Categorías</h2></div><Link to="/catalogo" className="line-link">Ver catálogo completo</Link></div>
+      <div className="mb-5 flex items-end justify-between gap-4"><div><p className="eyebrow text-[var(--muted)]">Encuentra el tuyo</p><h2 className="mt-2 text-2xl sm:text-3xl">Categorías</h2></div><Link to="/catalogo?vista=disenos" className="line-link">Ver diseños disponibles</Link></div>
       <EstadoConsulta cargando={cargandoCategorias} error={errorCategorias} vacio={!categoriasInicio.length} mensajeVacio="Aún no hay categorías publicadas." onReintentar={recargarCategorias}>
         <div className="category-grid grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5">
-          <Link to="/catalogo" className="group block min-w-0 text-inherit no-underline">
+          <Link to="/catalogo?vista=disenos" className="group block min-w-0 text-inherit no-underline">
             <div className="flex aspect-[4/5] flex-col justify-between bg-[var(--ink)] p-4 text-white sm:p-6"><span className="eyebrow text-white/70">Catálogo completo</span><div><span className="font-[var(--font-display)] text-4xl font-extrabold sm:text-6xl">{disenosData?.total ?? '—'}</span><p className="mt-1 text-xs uppercase tracking-[.1em] text-white/75">diseños disponibles</p></div></div>
             <div className="flex items-center justify-between border-t border-[var(--ink)] pt-2.5"><h3 className="text-base">Ver todo</h3><span aria-hidden="true">→</span></div>
           </Link>

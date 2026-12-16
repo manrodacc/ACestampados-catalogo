@@ -58,6 +58,7 @@ img, video { display: block; }
 .line-link { display: inline-block; border-bottom: 1px solid currentColor; padding-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
 .line-link:hover { color: var(--accent); }
 .field-clean { min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; color: var(--ink); }
+.search-field { padding-inline-start: 52px; }
 .field-clean:focus { border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 1px; }
 .btn-ink { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--ink); padding: 10px 20px; color: white; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; transition: background .2s ease, border-color .2s ease; }
 .btn-ink:hover { border-color: var(--accent); background: var(--accent); }
@@ -72,6 +73,9 @@ img, video { display: block; }
 .reel-card:hover { transform: translateY(-4px); }
 .reel-card video, .reel-card img { width: 100%; height: 100%; object-fit: cover; }
 .mobile-nav-panel { box-shadow: 0 12px 20px rgba(17,17,17,.08); }
+.whatsapp-float { color: #fff !important; text-decoration: none; }
+.whatsapp-float svg { color: currentColor; }
+.admin-shell [class*="bg-[var(--color-primario)]"] { color: #fff !important; }
 
 @media (hover: none) { .product-hover-action { display: none; } }
 @media (max-width: 767px) {

@@ -37,6 +37,19 @@ function crearPoloParaModelo(modelo) {
   }
 }
 
+function SelectorPedido({ titulo, valor, abierto, error, alAlternar, children }) {
+  return (
+    <section className={`overflow-hidden border bg-white ${error ? 'border-red-500' : 'border-[var(--line)]'}`}>
+      <button type="button" aria-expanded={abierto} onClick={alAlternar} className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-3 text-left">
+        <span className="min-w-0"><span className="block text-xs font-semibold text-[var(--muted)]">{titulo}</span><span className="mt-0.5 block truncate text-sm font-semibold text-[var(--ink)]">{valor || 'Seleccionar'}</span></span>
+        <svg aria-hidden="true" viewBox="0 0 20 20" className={`h-5 w-5 shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m4 7 6 6 6-6" /></svg>
+      </button>
+      {abierto && <div className="border-t border-[var(--line)] p-3">{children}</div>}
+      {error && !abierto && <p className="px-3.5 pb-3 text-xs font-medium text-red-700">{error}</p>}
+    </section>
+  )
+}
+
 /**
  * Formulario "Quiero este diseño" con botones por opción, −/+ de cantidad y multi-polo.
  */
@@ -49,6 +62,7 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
   const [polosAgregados, setPolosAgregados] = useState([])
   const [erroresCampo, setErroresCampo] = useState({})
   const [mensajeListo, setMensajeListo] = useState('')
+  const [selectorAbierto, setSelectorAbierto] = useState(null)
 
   if (modelos.length === 0) {
     return (
@@ -63,12 +77,14 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
     setActual(crearPoloParaModelo(modelo))
     setErroresCampo({})
     setMensajeListo('')
+    setSelectorAbierto(null)
   }
 
   function actualizarCampo(campo, valor) {
     setActual((prev) => ({ ...prev, [campo]: valor }))
     setErroresCampo((prev) => ({ ...prev, [campo]: '' }))
     setMensajeListo('')
+    setSelectorAbierto(null)
   }
 
   function ajustarCantidad(delta) {
@@ -102,6 +118,7 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
     const faltantes = validarPolo(actual, modeloActivo)
     if (Object.keys(faltantes).length > 0) {
       setErroresCampo(faltantes)
+      setSelectorAbierto(Object.keys(faltantes)[0])
       return
     }
     setErroresCampo({})
@@ -122,6 +139,7 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
       const faltantes = validarPolo(actual, modeloActivo)
       if (Object.keys(faltantes).length > 0) {
         setErroresCampo(faltantes)
+        setSelectorAbierto(Object.keys(faltantes)[0])
         return
       }
       listaFinal = [{ ...actual }]
@@ -142,11 +160,11 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
     (polosAgregados.length === 0 ? Number(actual.cantidad || 0) : 0)
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--color-borde)] bg-[var(--color-superficie)] p-5">
+    <div className="space-y-4 border border-[var(--line)] bg-[var(--photo)] p-3 sm:p-4">
       <form onSubmit={generarResumen} className="space-y-5" noValidate>
         <div className="space-y-2">
-          <span className="block text-sm font-semibold">1. Elige el modelo</span>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <SelectorPedido titulo="1. Modelo" valor={modeloActivo?.nombre} abierto={selectorAbierto === 'modelo'} error={erroresCampo.modelo} alAlternar={() => setSelectorAbierto((actualSelector) => actualSelector === 'modelo' ? null : 'modelo')}>
+            <div className="grid gap-2 sm:grid-cols-2">
             {modelos.map((modelo) => {
               const activo = modelo.id === modeloActivo?.id
               const clasico = esModeloClasico(modelo)
@@ -155,19 +173,19 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                   key={modelo.id}
                   type="button"
                   onClick={() => cambiarModelo(modelo)}
-                  className={`flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                  className={`flex min-h-12 items-center justify-between gap-2 border px-3.5 py-2.5 text-left text-sm font-semibold transition ${
                     activo
-                      ? 'border-[var(--color-acento)] bg-[var(--color-acento)] text-white'
-                      : 'border-[var(--color-borde)] bg-[var(--color-fondo)] text-[var(--color-texto)]'
+                      ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)]'
                   }`}
                 >
                   <span>{modelo.nombre}</span>
                   {clasico && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`px-2 py-0.5 text-[10px] font-bold ${
                         activo
                           ? 'bg-white/20 text-white'
-                          : 'bg-amber-100 text-amber-900'
+                          : 'bg-[var(--photo)] text-[var(--muted)]'
                       }`}
                     >
                       El más pedido
@@ -177,20 +195,16 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
               )
             })}
           </div>
+          </SelectorPedido>
           {modeloActivo?.con_anticipacion && (
-            <p className="rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-800">
+            <p className="border-l-2 border-[var(--accent)] bg-white p-3 text-xs font-medium text-[var(--ink)]">
               Se pide con anticipación, consulta el tiempo de entrega.
             </p>
           )}
         </div>
 
         {algodones.length > 0 && (
-          <div
-            className={`space-y-2 rounded-xl p-2 ${
-              erroresCampo.algodon ? 'border border-red-500 bg-red-50/40' : ''
-            }`}
-          >
-            <span className="block text-sm font-semibold">2. Tipo de algodón</span>
+          <SelectorPedido titulo="2. Tipo de algodón" valor={actual.algodon} abierto={selectorAbierto === 'algodon'} error={erroresCampo.algodon} alAlternar={() => setSelectorAbierto((actualSelector) => actualSelector === 'algodon' ? null : 'algodon')}>
             <div className="grid gap-2 sm:grid-cols-2">
               {algodones.map((item) => {
                 const seleccionado = actual.algodon === item
@@ -200,17 +214,17 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                     key={item}
                     type="button"
                     onClick={() => actualizarCampo('algodon', item)}
-                    className={`min-h-12 rounded-xl border p-3 text-left transition ${
+                    className={`min-h-12 border p-3 text-left transition ${
                       seleccionado
-                        ? 'border-[var(--color-primario)] bg-[var(--color-primario)] text-white'
-                        : 'border-[var(--color-borde)] bg-[var(--color-fondo)]'
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                        : 'border-[var(--line)] bg-[var(--bg)]'
                     }`}
                   >
                     <p className="text-sm font-semibold">{item}</p>
                     {explicacion && (
                       <p
                         className={`mt-0.5 text-xs ${
-                          seleccionado ? 'text-white/85' : 'text-[var(--color-texto-suave)]'
+                          seleccionado ? 'text-white/85' : 'text-[var(--muted)]'
                         }`}
                       >
                         {explicacion}
@@ -220,23 +234,16 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                 )
               })}
             </div>
-            {erroresCampo.algodon && (
-              <p className="text-xs font-medium text-red-700">{erroresCampo.algodon}</p>
-            )}
-          </div>
+          </SelectorPedido>
         )}
 
         {tallas.length > 0 && (
-          <div
-            className={`space-y-2 rounded-xl p-2 ${
-              erroresCampo.talla ? 'border border-red-500 bg-red-50/40' : ''
-            }`}
-          >
+          <SelectorPedido titulo="3. Talla" valor={actual.talla ? `Talla ${actual.talla}` : ''} abierto={selectorAbierto === 'talla'} error={erroresCampo.talla} alAlternar={() => setSelectorAbierto((actualSelector) => actualSelector === 'talla' ? null : 'talla')}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold">3. Talla</span>
+              <span className="text-sm font-semibold">Elige tu talla</span>
               <Link
                 to="/contacto#guia-tallas"
-                className="text-xs font-medium text-[var(--color-acento)] underline"
+                className="text-xs font-medium text-[var(--accent)] underline"
               >
                 Ver guía de tallas
               </Link>
@@ -247,54 +254,42 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                   key={item}
                   type="button"
                   onClick={() => actualizarCampo('talla', item)}
-                  className={`min-h-11 min-w-12 rounded-xl border px-3.5 text-sm font-semibold ${
+                  className={`min-h-11 min-w-12 border px-3.5 text-sm font-semibold ${
                     actual.talla === item
-                      ? 'border-[var(--color-primario)] bg-[var(--color-primario)] text-white'
-                      : 'border-[var(--color-borde)] bg-[var(--color-fondo)]'
+                      ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                      : 'border-[var(--line)] bg-[var(--bg)]'
                   }`}
                 >
                   {item}
                 </button>
               ))}
             </div>
-            {erroresCampo.talla && (
-              <p className="text-xs font-medium text-red-700">{erroresCampo.talla}</p>
-            )}
-          </div>
+          </SelectorPedido>
         )}
 
         {colores.length > 0 && (
-          <div
-            className={`space-y-2 rounded-xl p-2 ${
-              erroresCampo.color ? 'border border-red-500 bg-red-50/40' : ''
-            }`}
-          >
-            <span className="block text-sm font-semibold">4. Color</span>
+          <SelectorPedido titulo="4. Color" valor={actual.color} abierto={selectorAbierto === 'color'} error={erroresCampo.color} alAlternar={() => setSelectorAbierto((actualSelector) => actualSelector === 'color' ? null : 'color')}>
             <div className="flex flex-wrap gap-2">
               {colores.map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => actualizarCampo('color', item)}
-                  className={`min-h-11 rounded-xl border px-3.5 text-sm font-medium ${
+                  className={`min-h-11 border px-3.5 text-sm font-medium ${
                     actual.color === item
-                      ? 'border-[var(--color-primario)] bg-[var(--color-primario)] text-white'
-                      : 'border-[var(--color-borde)] bg-[var(--color-fondo)]'
+                      ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                      : 'border-[var(--line)] bg-[var(--bg)]'
                   }`}
                 >
                   {item}
                 </button>
               ))}
             </div>
-            {erroresCampo.color && (
-              <p className="text-xs font-medium text-red-700">{erroresCampo.color}</p>
-            )}
-          </div>
+          </SelectorPedido>
         )}
 
         {acabados.length > 0 && (
-          <div className="space-y-2">
-            <span className="block text-sm font-semibold">Acabado</span>
+          <SelectorPedido titulo="Acabado" valor={actual.acabado} abierto={selectorAbierto === 'acabado'} alAlternar={() => setSelectorAbierto((actualSelector) => actualSelector === 'acabado' ? null : 'acabado')}>
             <div className="flex flex-wrap gap-2">
               {['Normal', ...acabados.filter((a) => a.toLowerCase() !== 'normal')].map(
                 (item) => (
@@ -302,10 +297,10 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                     key={item}
                     type="button"
                     onClick={() => actualizarCampo('acabado', item)}
-                    className={`min-h-11 rounded-xl border px-3.5 text-sm font-medium ${
+                    className={`min-h-11 border px-3.5 text-sm font-medium ${
                       actual.acabado === item
-                        ? 'border-[var(--color-primario)] bg-[var(--color-primario)] text-white'
-                        : 'border-[var(--color-borde)] bg-[var(--color-fondo)]'
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                        : 'border-[var(--line)] bg-[var(--bg)]'
                     }`}
                   >
                     {item}
@@ -313,7 +308,7 @@ export function FormularioPedidoDiseno({ codigo, nombreDiseno, modelos = [], tel
                 ),
               )}
             </div>
-          </div>
+          </SelectorPedido>
         )}
 
         <div className="space-y-2">
