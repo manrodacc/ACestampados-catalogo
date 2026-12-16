@@ -39,14 +39,15 @@ export default function Login() {
   const mensajeError = error || errorSesion
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-superficie)] px-4">
+    <div className="admin-shell admin-login-shell flex min-h-screen items-center justify-center bg-[var(--admin-bg)] px-4 py-8">
       <form
         onSubmit={manejarEnvio}
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-[var(--color-borde)] bg-[var(--color-fondo)] p-6 shadow-sm"
+        className="w-full max-w-md space-y-5 rounded-xl border border-[var(--admin-border)] bg-white p-6 shadow-sm sm:p-8"
       >
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold">Panel ACestampados</h1>
-          <p className="text-xs text-[var(--color-texto-suave)]">
+        <div className="space-y-3 border-b border-[var(--admin-border)] pb-5">
+          <img src="/ac-estampados.jpeg" alt="AC Estampados" width="160" height="160" className="h-16 w-24 object-cover object-center" />
+          <div><p className="text-xs font-semibold uppercase tracking-[.14em] text-[var(--admin-muted)]">Administración</p><h1 className="mt-1 text-2xl font-bold">Acceso al panel</h1></div>
+          <p className="text-sm text-[var(--admin-muted)]">
             Acceso exclusivo para administradores autorizados.
           </p>
         </div>
@@ -84,7 +85,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={enviando}
-          className="min-h-12 w-full rounded-xl bg-[var(--color-primario)] py-3 text-base font-semibold text-white disabled:opacity-50"
+          className="min-h-12 w-full rounded-lg bg-[var(--admin-ink)] py-3 text-sm font-semibold text-white transition hover:bg-[#28364a] disabled:opacity-50"
         >
           {enviando ? 'Ingresando...' : 'Ingresar'}
         </button>

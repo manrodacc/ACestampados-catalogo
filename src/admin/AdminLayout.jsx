@@ -23,36 +23,34 @@ export default function AdminLayout() {
   const faltaWhatsapp = !cargandoAjustes && !ajustes?.whatsapp
 
   return (
-    <div className="admin-shell min-h-screen bg-[var(--color-superficie)] text-[var(--color-texto)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--color-borde)] bg-[var(--color-fondo)]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Link to="/admin" className="text-base font-bold text-[var(--color-primario)]">
-              Admin
+    <div className="admin-shell min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--admin-border)] bg-white/95 shadow-sm backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/admin" aria-label="Panel de administración" className="brand-logo-window hidden sm:block">
+              <img src="/ac-estampados.jpeg" alt="AC Estampados" width="160" height="160" />
             </Link>
-            <Link
-              to="/"
-              className="rounded-lg border border-[var(--color-borde)] px-2.5 py-1 text-xs text-[var(--color-texto-suave)] hover:bg-[var(--color-superficie)]"
-            >
-              Ver tienda
-            </Link>
+            <div className="min-w-0">
+              <Link to="/admin" className="font-[var(--font-display)] text-sm font-bold uppercase tracking-[.08em] text-[var(--admin-ink)] no-underline">Panel admin</Link>
+              <Link to="/" className="mt-0.5 block text-xs text-[var(--admin-muted)] no-underline hover:text-[var(--admin-ink)]">Ver tienda pública ↗</Link>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-[var(--color-texto-suave)] sm:inline">
+            <span className="hidden max-w-48 truncate text-xs text-[var(--admin-muted)] sm:inline">
               {usuario?.email}
             </span>
             <button
               type="button"
               onClick={cerrarSesion}
-              className="min-h-10 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+              className="min-h-10 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
             >
               Cerrar sesión
             </button>
           </div>
         </div>
 
-        <nav className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pb-3 text-sm">
+        <nav aria-label="Navegación del panel" className="admin-nav mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 text-sm sm:px-6">
           {ENLACES_ADMIN.map((item) => (
             <NavLink
               key={item.to}
@@ -60,8 +58,8 @@ export default function AdminLayout() {
               end={item.exact}
               className={({ isActive }) =>
                 isActive
-                  ? 'shrink-0 rounded-xl bg-[var(--color-primario)] px-3.5 py-2 font-medium text-white'
-                  : 'shrink-0 rounded-xl bg-[var(--color-superficie)] px-3.5 py-2 text-[var(--color-texto-suave)]'
+                  ? 'shrink-0 rounded-lg bg-[var(--admin-ink)] px-3.5 py-2 font-semibold text-white'
+                  : 'shrink-0 rounded-lg bg-transparent px-3.5 py-2 text-[var(--admin-muted)] hover:bg-[var(--admin-hover)] hover:text-[var(--admin-ink)]'
               }
             >
               {item.label}
@@ -70,15 +68,15 @@ export default function AdminLayout() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
+      <main className="admin-main mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         {faltaWhatsapp && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             <span>
               Falta configurar el número de WhatsApp. Los botones de pedido están ocultos en la web.
             </span>
             <Link
               to="/admin/ajustes"
-              className="rounded-xl bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white"
+              className="min-h-10 rounded-lg bg-amber-800 px-4 py-2 text-xs font-semibold text-white"
             >
               Configurar en Ajustes
             </Link>

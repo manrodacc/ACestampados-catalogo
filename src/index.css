@@ -45,9 +45,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: -.01em; text-transform: uppercase; }
-a, button, input, select, textarea { font: inherit; }
-a { color: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
+@layer base {
+  a, button, input, select, textarea { font: inherit; }
+  a { color: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 img, video { display: block; }
 
@@ -76,6 +78,35 @@ img, video { display: block; }
 .whatsapp-float { color: #fff !important; text-decoration: none; }
 .whatsapp-float svg { color: currentColor; }
 .admin-shell [class*="bg-[var(--color-primario)]"] { color: #fff !important; }
+.admin-shell {
+  --admin-bg: #f3f5f8;
+  --admin-surface: #ffffff;
+  --admin-ink: #17202c;
+  --admin-muted: #667085;
+  --admin-border: #e1e6ed;
+  --admin-hover: #eef2f6;
+  --color-fondo: var(--admin-surface);
+  --color-superficie: var(--admin-bg);
+  --color-texto: var(--admin-ink);
+  --color-texto-suave: var(--admin-muted);
+  --color-borde: var(--admin-border);
+  --color-primario: var(--admin-ink);
+}
+.admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.admin-shell select,
+.admin-shell textarea {
+  border-color: var(--admin-border);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--admin-ink);
+}
+.admin-shell input[type="checkbox"], .admin-shell input[type="radio"] { accent-color: var(--accent); }
+.admin-shell input:focus-visible, .admin-shell select:focus-visible, .admin-shell textarea:focus-visible { outline-color: var(--accent); }
+.admin-shell .rounded-2xl { border-radius: 12px; }
+.admin-shell .rounded-xl { border-radius: 9px; }
+.admin-shell [class*="bg-[var(--color-acento)]"] { color: #fff !important; }
+.admin-nav { scrollbar-width: thin; scrollbar-color: #cbd2dc transparent; }
+.admin-main { min-height: calc(100vh - 112px); }
 
 @media (hover: none) { .product-hover-action { display: none; } }
 @media (max-width: 767px) {
