@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" role="img" aria-label="Video de ACestampados">
+  <rect width="720" height="1280" fill="#111827"/>
+  <circle cx="360" cy="555" r="105" fill="#e11d48"/>
+  <path d="M330 495v120l100-60z" fill="#fff"/>
+  <text x="360" y="760" fill="#fff" font-family="Arial,sans-serif" font-size="46" font-weight="700" text-anchor="middle">ACestampados</text>
+</svg>
